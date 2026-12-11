@@ -16,6 +16,146 @@ CS-자료구조-알고리즘 스터디
 | 중복 허용 + 최솟값·최댓값 둘 다 꺼내기 | `multiset` |
 | 최솟값(또는 최댓값) 하나만 계속 꺼내기 | `priority_queue` |
 
+### 삽입 · 삭제 · 접근 정리
+
+`vector`만 인덱스(`v[i]`)로 접근할 수 있다. 나머지는 `begin()` / `rbegin()`으로 첫번째와 마지막에 접근한다.
+
+| | 삽입 | 삭제 | 첫번째 | 마지막 | 찾기 |
+|---|---|---|---|---|---|
+| `vector` | `push_back(x)` | `pop_back()`, `erase(v.begin() + i)` | `v[0]` | `v.back()` | `v[i]` |
+| `set`, `multiset` | `insert(x)` | `erase(x)`, `erase(it)` | `*s.begin()` | `*s.rbegin()` | `s.find(x)` |
+| `map` | `m[k] = v`, `insert({k, v})` | `erase(k)`, `erase(it)` | `m.begin()->first` | `m.rbegin()->first` | `m[k]`, `m.find(k)` |
+| `unordered_set`, `unordered_map` | `set`, `map`과 같음 | `set`, `map`과 같음 | 순서 없음 | 순서 없음 | `find(x)` |
+| `priority_queue` | `push(x)` | `pop()` (top만) | `pq.top()` | 접근 불가 | 불가 |
+
+첫번째와 마지막을 지울 때 (`set`, `multiset`, `map` 공통):
+
+- 첫번째: `s.erase(s.begin())`
+- 마지막: `s.erase(prev(s.end()))`
+
+#### vector
+
+```cpp
+vector<int> v = {4, 1, 3};
+
+v.push_back(5);                   // 맨 뒤에 삽입 -> 4 1 3 5
+v.insert(v.begin() + 1, 9);       // 1번 인덱스에 삽입 (뒤가 한 칸씩 밀림, O(n)) -> 4 9 1 3 5
+
+int first = v[0];                 // 4 (v.front() 와 같음)
+int last = v.back();              // 5 (v[v.size() - 1] 과 같음)
+
+for(int i = 0; i < v.size(); i++) cout << v[i] << " ";
+
+v.pop_back();                     // 마지막 삭제 -> 4 9 1 3
+v.erase(v.begin());               // 첫번째 삭제 (O(n)) -> 9 1 3
+v.erase(v.begin() + 1);           // 1번 인덱스 삭제 -> 9 3
+```
+
+#### set
+
+```cpp
+set<int> s = {4, 1, 7, 3};        // 넣는 순서와 상관없이 1 3 4 7
+
+s.insert(5);                      // 1 3 4 5 7
+
+int first = *s.begin();           // 1
+int last = *s.rbegin();           // 7 (*s.end() 는 안 됨: end()는 마지막의 "다음" 칸)
+int second = *next(s.begin());    // 3 (s[1] 은 안 됨)
+
+for(auto num : s) cout << num << " ";                             // 앞에서부터: 1 3 4 5 7
+for(auto it = s.rbegin(); it != s.rend(); it++) cout << *it << " "; // 뒤에서부터: 7 5 4 3 1
+
+s.erase(4);                       // 값으로 삭제 -> 1 3 5 7
+s.erase(s.begin());               // 첫번째 삭제 -> 3 5 7
+s.erase(prev(s.end()));           // 마지막 삭제 -> 3 5 (s.erase(s.rbegin()) 은 컴파일 에러)
+
+// 순회하면서 삭제: erase가 return하는 "다음 위치"를 받아야 함
+for(auto it = s.begin(); it != s.end(); ){
+    if(*it < 5) it = s.erase(it);
+    else it++;
+}
+```
+
+#### multiset
+
+```cpp
+multiset<int> ms = {3, 9, 3, 7};  // 3 3 7 9
+
+ms.insert(3);                     // 3 3 3 7 9
+
+int first = *ms.begin();          // 3
+int last = *ms.rbegin();          // 9
+int cnt = ms.count(3);            // 3이 몇 개인지 -> 3
+
+ms.erase(ms.find(3));             // 3 하나만 삭제 -> 3 3 7 9
+ms.erase(ms.begin());             // 첫번째(최솟값) 삭제 -> 3 7 9
+ms.erase(prev(ms.end()));         // 마지막(최댓값) 삭제 -> 3 7
+ms.erase(3);                      // 3 전부 삭제 -> 7
+```
+
+#### map
+
+```cpp
+map<string, int> m;
+
+m["b"] = 2;                       // 삽입 또는 덮어쓰기
+m.insert({"a", 1});               // 삽입 (이미 있는 키면 무시)
+m["c"]++;                         // 없는 키는 0으로 생긴 뒤 증가 -> a:1 b:2 c:1
+
+int value = m["b"];               // 키로 접근 -> 2 (m[0] 같은 인덱스 접근은 없음)
+
+string firstKey = m.begin()->first;   // "a"
+int firstValue = m.begin()->second;   // 1
+string lastKey = m.rbegin()->first;   // "c"
+
+for(auto keyValue : m) cout << keyValue.first << " " << keyValue.second << "\n";
+
+m.erase("b");                     // 키로 삭제 -> a:1 c:1
+m.erase(m.begin());               // 첫번째 삭제 -> c:1
+m.erase(prev(m.end()));           // 마지막 삭제 -> 비어 있음
+```
+
+#### unordered_set / unordered_map
+
+```cpp
+unordered_map<string, int> um;
+unordered_set<int> us;
+
+um["a"] = 1;                      // 삽입, 삭제, 찾기는 map / set 과 똑같이 씀
+us.insert(3);
+us.insert(8);
+
+if(us.find(3) != us.end()) cout << "있음\n";
+
+// 순서가 없어서 "첫번째", "마지막"이라는 개념이 없음
+// begin()은 되지만 어떤 원소가 나올지 모르고, rbegin()은 아예 없음 (컴파일 에러)
+for(auto num : us) cout << num << " "; // 출력 순서 보장 X
+
+um.erase("a");
+us.erase(3);
+```
+
+#### priority_queue
+
+```cpp
+priority_queue<int> pq;           // 최대 힙
+
+pq.push(4);
+pq.push(9);
+pq.push(1);
+
+int first = pq.top();             // 9. 볼 수 있는 건 top 하나뿐
+pq.pop();                         // top 삭제. 다른 원소는 삭제 불가
+
+// 인덱스, begin(), find, 순회 전부 없음 -> 출력하려면 꺼내면서 (다 비워짐)
+while(!pq.empty()){
+    cout << pq.top() << " ";      // 4 1
+    pq.pop();
+}
+
+// 가장 작은 값(반대쪽 끝)도 봐야 하면 priority_queue 대신 multiset 사용
+```
+
 ### map / unordered_map
 
 ```cpp
