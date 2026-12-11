@@ -6,32 +6,35 @@ using namespace std;
 int tc;
 
 int main() {
+    ios::sync_with_stdio(0);
+    cin.tie(nullptr);
+    cout.tie(nullptr);
+
     cin >> tc;
+
     while (tc--) {
         multiset<long long> ms;
-
         int n;
         cin >> n;
 
-        for (int i = 0; i< n; i++) {
+        for (int i = 0; i < n; i++) {
             char c;
-            long long x;
-            cin >> c >> x;
+            long long num;
+            cin >>  c >> num;
 
             if (c == 'I') {
-                ms.insert(x);
+                ms.insert(num);
                 continue;
             }
 
-            // D인데 비어있음
+            //delete
             if (ms.size() == 0) continue;
 
-            // 최대값 삭제
-            if (x == 1) ms.erase(prev(ms.end()));
+            if (num == 1) ms.erase(prev(ms.end()));
             else ms.erase(ms.begin());
         }
 
-        if (ms.empty()) cout << "EMPTY\n";
-        else cout << *prev(ms.end())  << " " << *ms.begin() << "\n";
+        if (ms.size() == 0) cout << "EMPTY\n";
+        else cout  << *prev(ms.end()) << " "<< *ms.begin() << "\n";
     }
 }
