@@ -156,6 +156,45 @@ while(!pq.empty()){
 // 가장 작은 값(반대쪽 끝)도 봐야 하면 priority_queue 대신 multiset 사용
 ```
 
+### 시간복잡도
+
+| | 삽입 | 삭제 | 찾기 | 첫번째·마지막 접근 | 내부 구조 |
+|---|---|---|---|---|---|
+| `vector` | 뒤: O(1), 중간: O(n) | 뒤: O(1), 중간: O(n) | 인덱스: O(1), 값: O(n) | O(1) | 배열 |
+| `deque` | 앞뒤: O(1), 중간: O(n) | 앞뒤: O(1), 중간: O(n) | 인덱스: O(1), 값: O(n) | O(1) | 배열 묶음 |
+| `set`, `multiset`, `map` | O(log n) | O(log n) | O(log n) | O(1) | 균형 이진 탐색 트리 |
+| `unordered_set`, `unordered_map` | 평균 O(1) | 평균 O(1) | 평균 O(1) | 개념 없음 | 해시 테이블 |
+| `priority_queue` | O(log n) | top만: O(log n) | 불가 | top만: O(1) | 힙 |
+| `queue`, `stack` | O(1) | O(1) | 불가 | O(1) | `deque` 위에 구현 |
+
+자주 쓰는 함수:
+
+| 함수 | 시간복잡도 |
+|---|---|
+| `sort(v.begin(), v.end())` | O(n log n) |
+| `lower_bound(v.begin(), v.end(), x)` (정렬된 vector) | O(log n) |
+| `s.lower_bound(x)` (set 멤버 함수) | O(log n) |
+| `lower_bound(s.begin(), s.end(), x)` (set에 일반 함수) | **O(n)** |
+| `find(v.begin(), v.end(), x)` | O(n) |
+| `v.erase(remove(...), v.end())`, `unique`, `reverse` | O(n) |
+| `ms.count(x)` (multiset) | O(log n + 개수) |
+| `v.size()`, `s.size()`, `pq.size()` | O(1) |
+
+n 크기별로 가능한 복잡도 (1초에 약 1억 번 연산 기준):
+
+| n | 가능한 복잡도 |
+|---|---|
+| 10 이하 | O(n!) 순열 전부 |
+| 20 이하 | O(2ⁿ) 부분집합 전부 |
+| 500 이하 | O(n³) |
+| 5,000 이하 | O(n²) |
+| 100,000 ~ 1,000,000 | O(n log n) |
+| 그 이상 | O(n) 또는 O(log n) |
+
+- `unordered` 계열은 해시 충돌이 몰리면 최악 O(n). 이유 없이 시간 초과가 나면 `map` / `set`으로 바꿔 본다.
+- `v.erase(v.begin())`은 O(n). 앞에서 자주 꺼내야 하면 `queue`나 `deque`를 쓴다.
+- `priority_queue`에 n개 넣고 전부 꺼내면 O(n log n)으로 `sort`와 같다. 중간에 넣고 빼기가 섞일 때만 유리하다.
+
 ### map / unordered_map
 
 ```cpp
